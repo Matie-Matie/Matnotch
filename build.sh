@@ -24,11 +24,18 @@ if [[ ! -f "$BIN_PATH" ]]; then
   exit 1
 fi
 
+echo "==> building music detection helper"
+./scripts/build-media-adapter.sh
+
 echo "==> assembling ${APP_BUNDLE}"
 rm -rf "$APP_BUNDLE"
 mkdir -p "$APP_BUNDLE/Contents/MacOS" "$APP_BUNDLE/Contents/Resources"
 cp "$BIN_PATH" "$APP_BUNDLE/Contents/MacOS/${APP_NAME}"
 cp Resources/Info.plist "$APP_BUNDLE/Contents/Info.plist"
+mkdir -p "$APP_BUNDLE/Contents/Frameworks"
+cp -R .build/media/MediaRemoteAdapter.framework "$APP_BUNDLE/Contents/Frameworks/"
+cp Vendor/mediaremote-adapter/bin/mediaremote-adapter.pl "$APP_BUNDLE/Contents/Resources/"
+cp Vendor/mediaremote-adapter/LICENSE "$APP_BUNDLE/Contents/Resources/MediaRemoteAdapter-LICENSE"
 printf 'APPL????' > "$APP_BUNDLE/Contents/PkgInfo"
 
 # Ad-hoc sign so macOS keeps the bundle identity stable across rebuilds.

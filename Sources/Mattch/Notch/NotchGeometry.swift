@@ -10,20 +10,53 @@ struct NotchGeometry {
     /// Exact cutout rect in global screen coordinates (bottom-left origin).
     let notchRect: CGRect
 
+    var mediaWingWidth: CGFloat = 0
+    var expandedSize = CGSize(width: 560, height: 384)
+
     /// Extra height below the cutout used by the collapsed island "chin".
     static let chin: CGFloat = 7
     /// Horizontal bleed so the island reads slightly wider than the cutout.
     static let sideBleed: CGFloat = 2
+    /// Expanded island size.
+    static let expandedWidth: CGFloat = 560
+    static let expandedHeight: CGFloat = 384
+    /// Room for the width spring to overshoot without hitting the window edge.
+    static let overshootX: CGFloat = 26
+    static let overshootBottom: CGFloat = 20
 
-    /// Rect the collapsed panel should occupy.
+    /// Rect the collapsed panel occupies.
     var collapsedRect: CGRect {
         CGRect(
-            x: notchRect.minX - Self.sideBleed,
+            x: notchRect.minX - Self.sideBleed - mediaWingWidth,
             y: notchRect.minY - Self.chin,
-            width: notchRect.width + Self.sideBleed * 2,
+            width: notchRect.width + (Self.sideBleed + mediaWingWidth) * 2,
             height: notchRect.height + Self.chin
         )
     }
+
+    /// Rect the panel occupies when fully open.
+    var expandedRect: CGRect {
+        CGRect(
+            x: notchRect.midX - expandedSize.width / 2,
+            y: screen.frame.maxY - expandedSize.height,
+            width: expandedSize.width,
+            height: expandedSize.height
+        )
+    }
+
+    /// The window is a little larger than the expanded island so the width
+    /// spring can overshoot without being clipped by the window bounds.
+    var canvasRect: CGRect {
+        CGRect(
+            x: expandedRect.minX - Self.overshootX,
+            y: expandedRect.minY - Self.overshootBottom,
+            width: expandedRect.width + Self.overshootX * 2,
+            height: expandedRect.height + Self.overshootBottom
+        )
+    }
+
+    /// Only the visible resting notch opens the island. No invisible halo.
+    var hoverHotZone: CGRect { collapsedRect }
 
     /// The screen with a notch, if there is one.
     static func main() -> NotchGeometry? {

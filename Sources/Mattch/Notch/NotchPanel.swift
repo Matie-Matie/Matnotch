@@ -3,11 +3,17 @@ import SwiftUI
 
 /// The borderless, non-activating window that hosts the notch UI.
 ///
-/// Phase 0: static panel that sits exactly on the cutout.
-/// Phase 1 will add click-through + hover expansion.
+/// Collapsed it is click-through; expanded it accepts clicks and can become key
+/// so the notes editor can receive typing — without activating the app on hover.
 final class NotchPanel: NSPanel {
+    /// Set while the island is open. Focus is only taken when the user clicks,
+    /// never on hover.
+    var allowsKey = false
+    var onEscape: (() -> Void)?
 
-    init(contentRect: NSRect) {
+    init(contentRect: NSRect, model: IslandModel, shelf: ShelfModel, music: NowPlayingModel, onEscape: @escaping () -> Void) {
+        self.onEscape = onEscape
+
         super.init(
             contentRect: contentRect,
             styleMask: [.borderless, .nonactivatingPanel],
@@ -33,13 +39,19 @@ final class NotchPanel: NSPanel {
         // Collapsed island is decoration only: clicks belong to the app underneath.
         ignoresMouseEvents = true
 
-        let hosting = NSHostingView(rootView: NotchRootView())
+        let hosting = NSHostingView(
+            rootView: NotchRootView(model: model, shelf: shelf, music: music, onEscape: onEscape)
+        )
         hosting.frame = NSRect(origin: .zero, size: contentRect.size)
         hosting.autoresizingMask = [.width, .height]
         contentView = hosting
     }
 
-    // Never steal focus from the frontmost app.
-    override var canBecomeKey: Bool { false }
+    override var canBecomeKey: Bool { allowsKey }
     override var canBecomeMain: Bool { false }
+
+    /// Esc inside the editor arrives here when the panel is key.
+    override func cancelOperation(_ sender: Any?) {
+        onEscape?()
+    }
 }

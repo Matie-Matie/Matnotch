@@ -13,6 +13,7 @@ let package = Package(
                 .linkedFramework("SwiftUI"),
                 .linkedLibrary("sqlite3")
             ]
-        )
+        ),
+        .testTarget(name: "MattchTests", dependencies: ["Mattch"])
     ]
 )
